@@ -5,21 +5,30 @@ namespace App\Filament\Resources\Shoes;
 use App\Filament\Resources\Shoes\Pages\CreateShoe;
 use App\Filament\Resources\Shoes\Pages\EditShoe;
 use App\Filament\Resources\Shoes\Pages\ListShoes;
-use App\Filament\Resources\Shoes\Tables\ShoesTable;
 use App\Models\Shoe;
 use BackedEnum;
 use Filament\Resources\Resource;
 
-// --- KEMBALI MENGGUNAKAN SCHEMA SESUAI STANDAR VERSI ANDA ---
+// --- IMPORT UNTUK FORM ---
 use Filament\Schemas\Schema;
-use Filament\Tables\Table;
-
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Select;
-// ------------------------------------------------------------
+
+// --- IMPORT UNTUK TABLE ---
+use Filament\Tables\Table;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\SelectFilter;
+
+// --- KUNCI PENYELESAIAN ERROR (MENYONTEK DARI CATEGORY) ---
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+// ----------------------------------------------------------
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -32,12 +41,10 @@ class ShoeResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'Shoe';
 
-    // Wajib menggunakan Schema $schema
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
 
-            // Semua inputan dijejerkan langsung tanpa pembungkus Section/Fieldset
             TextInput::make('name')
                 ->required()
                 ->maxLength(255),
@@ -96,7 +103,42 @@ class ShoeResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return ShoesTable::configure($table);
+        return $table
+            ->columns([
+                TextColumn::make('name')
+                    ->searchable(),
+
+                TextColumn::make('category.name'),
+
+                ImageColumn::make('thumbnail'),
+
+                IconColumn::make('is_popular')
+                    ->boolean()
+                    ->trueColor('success')
+                    ->falseColor('danger')
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-x-circle')
+                    ->label('Popular'),
+            ])
+            ->filters([
+                // Filter Kategori
+                SelectFilter::make('category_id')
+                    ->label('category')
+                    ->relationship('category', 'name'),
+
+                // Filter Brand
+                SelectFilter::make('brand_id')
+                    ->label('brand')
+                    ->relationship('brand', 'name'),
+            ])
+            ->actions([
+                EditAction::make(),
+            ])
+            ->bulkActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
     }
 
     public static function getRelations(): array
