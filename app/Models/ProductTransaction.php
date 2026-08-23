@@ -17,7 +17,7 @@ class ProductTransaction extends Model
         'email',
         'booking_trx_id',
         'city',
-        'postcode',
+        'post_code',
         'address',
         'quantity',
         'sub_total_amount',

@@ -16,6 +16,10 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
+// --- IMPORT BARU UNTUK INPUT FORM ---
+use Filament\Forms\Components\TextInput;
+// ------------------------------------
+
 class PromoCodeResource extends Resource
 {
     protected static ?string $model = PromoCode::class;
@@ -26,7 +30,17 @@ class PromoCodeResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return PromoCodeForm::configure($schema);
+        // Langsung kita masukkan komponennya di sini
+        return $schema->components([
+            TextInput::make('code')
+                ->required()
+                ->maxLength(255),
+
+            TextInput::make('discount_amount')
+                ->required()
+                ->numeric()
+                ->prefix('IDR'),
+        ]);
     }
 
     public static function table(Table $table): Table
